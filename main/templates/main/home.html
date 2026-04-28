@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Array Filter Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        textarea {
+            height: 100px;
+            font-family: monospace;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f4f4f4;
+            border-radius: 4px;
+        }
+        .error {
+            color: red;
+            padding: 10px;
+            background-color: #ffeeee;
+            border-radius: 4px;
+        }
+        .array-items {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Array Filter Tool</h1>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Enter Array (comma-separated):</label>
+                <textarea name="array_input" placeholder="Example: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10">{% if submitted_array %}{{ submitted_array }}{% endif %}</textarea>
+                <small>Enter numbers or text separated by commas</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Filter Type:</label>
+                <select name="filter_type">
+                    <option value="greater_than" {% if filter_type == 'greater_than' %}selected{% endif %}>Greater than</option>
+                    <option value="less_than" {% if filter_type == 'less_than' %}selected{% endif %}>Less than</option>
+                    <option value="equal_to" {% if filter_type == 'equal_to' %}selected{% endif %}>Equal to</option>
+                    <option value="contains" {% if filter_type == 'contains' %}selected{% endif %}>Contains text</option>
+                    <option value="remove_duplicates" {% if filter_type == 'remove_duplicates' %}selected{% endif %}>Remove duplicates</option>
+                    <option value="sort" {% if filter_type == 'sort' %}selected{% endif %}>Sort array</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="filter_value_group">
+                <label>Filter Value:</label>
+                <input type="text" name="filter_value" placeholder="Enter filter value" value="{{ filter_value }}">
+                <small>Required for: Greater than, Less than, Equal to, Contains</small>
+            </div>
+            
+            <button type="submit">Filter Array</button>
+        </form>
+        
+        {% if error %}
+        <div class="error">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if original_array %}
+        <div class="result">
+            <h3>Original Array:</h3>
+            <div>
+                {% for item in original_array %}
+                <span class="array-items">{{ item }}</span>
+                {% endfor %}
+            </div>
+            
+            <h3>Filter Applied: {{ filter_description }}</h3>
+            
+            <h3>Filtered Result:</h3>
+            <div>
+                {% for item in filtered_array %}
+                <span class="array-items">{{ item }}</span>
+                {% endfor %}
+            </div>
+            
+            <p><strong>Count:</strong> {{ filtered_array|length }} items</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        // Show/hide filter value field based on filter type
+        const filterType = document.querySelector('select[name="filter_type"]');
+        const filterValueGroup = document.getElementById('filter_value_group');
+        
+        function toggleFilterValue() {
+            const typesNeedingValue = ['greater_than', 'less_than', 'equal_to', 'contains'];
+            if (typesNeedingValue.includes(filterType.value)) {
+                filterValueGroup.style.display = 'block';
+            } else {
+                filterValueGroup.style.display = 'none';
+            }
+        }
+        
+        filterType.addEventListener('change', toggleFilterValue);
+        toggleFilterValue();
+    </script>
+</body>
+</html>
